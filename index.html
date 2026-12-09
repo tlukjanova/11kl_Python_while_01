@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pārbaudes darbs: while cikls Python valodā</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root{
+    --blue:#2f5d9e; --blue-d:#234a80; --gold:#e3a21a; --ink:#1d2433; --muted:#5a6476;
+    --line:#d5dce8; --bg:#f3f6fb; --card:#fff; --ok:#1f8a4c; --ok-bg:#e7f6ed; --bad:#c0392b; --bad-bg:#fdecea;
+    --code-bg:#1f2a3c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+  header.top{background:var(--blue);color:#fff;border-radius:14px;padding:22px 26px;margin-bottom:18px}
+  header.top h1{margin:0 0 4px;font-size:26px}
+  header.top h1 span{color:#ffc94d}
+  header.top p{margin:0;opacity:.9}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .student{display:grid;grid-template-columns:1fr 1fr 140px;gap:12px}
+  .student label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit}
+  input[type=text]:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+  .info{font-size:14px;color:var(--muted);margin-top:10px}
+  .q-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .q-num{background:var(--blue);color:#fff;font-weight:700;border-radius:8px;padding:2px 10px;font-size:14px}
+  .q-type{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 9px}
+  .q-text{font-weight:600;margin:0 0 8px}
+  pre{background:var(--code-bg);color:#e8edf5;border-radius:8px;padding:12px 14px;overflow-x:auto;font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:15px;margin:0 0 12px;line-height:1.45}
+  .kw{color:#ffb454}.st{color:#9ad48a}.nu{color:#7fc8ff}.cm{color:#8794a8;font-style:italic}.fn{color:#c3a6ff}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:15px}
+  .opt:hover{background:#f6f8fc}
+  .opt input{accent-color:var(--blue);width:18px;height:18px}
+  .opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .hint{font-size:13px;color:var(--muted);margin-top:6px}
+  .feedback{display:none;margin-top:12px;border-radius:8px;padding:10px 12px;font-size:15px}
+  .feedback.ok{display:block;background:var(--ok-bg);border-left:5px solid var(--ok)}
+  .feedback.bad{display:block;background:var(--bad-bg);border-left:5px solid var(--bad)}
+  .feedback code{background:rgba(0,0,0,.06);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace}
+  .q.ok{border-color:var(--ok)} .q.bad{border-color:var(--bad)}
+  input.text-ans.ok{border-color:var(--ok);background:var(--ok-bg)} input.text-ans.bad{border-color:var(--bad);background:var(--bad-bg)}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  button{font-family:inherit;font-size:17px;font-weight:700;border:0;border-radius:10px;padding:12px 26px;cursor:pointer}
+  #checkBtn{background:var(--gold);color:#1d2433}
+  #checkBtn:hover{filter:brightness(.95)}
+  #pdfBtn{background:var(--blue);color:#fff;display:none}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  #error{color:var(--bad);font-weight:600}
+  #summary{display:none;text-align:center}
+  #summary .score{font-size:44px;font-weight:800;color:var(--blue);margin:4px 0}
+  #summary .bar{height:14px;background:#e6ebf3;border-radius:7px;overflow:hidden;margin:10px auto;max-width:420px}
+  #summary .bar div{height:100%;background:var(--ok);width:0;transition:width .8s}
+  #mailStatus{font-size:14px;margin-top:8px}
+  footer{text-align:center;font-size:13px;color:var(--muted);margin-top:20px}
+  @media (max-width:640px){.student{grid-template-columns:1fr}}
+  /* PDF */
+  .pdfdoc{width:720px;background:#fff;color:#1d2433;font-family:Arial,Helvetica,sans-serif;font-size:12px;padding:24px}
+  .pdfdoc h2{color:#2f5d9e;margin:0 0 4px;font-size:20px}
+  .pdfdoc table{width:100%;border-collapse:collapse;margin-top:12px}
+  .pdfdoc th,.pdfdoc td{border:1px solid #cfd6e3;padding:5px 7px;text-align:left;vertical-align:top}
+  .pdfdoc th{background:#e9eef7}
+  .pdfdoc .y{color:#1f8a4c;font-weight:700} .pdfdoc .n{color:#c0392b;font-weight:700}
+  .pdfdoc tr{page-break-inside:avoid}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Pārbaudes darbs: cikls <span>while</span></h1>
+    <p>Programmēšana · 11. klase · 10 jautājumi</p>
+  </header>
+
+  <section class="card">
+    <div class="student">
+      <div><label for="vards">Vārds</label><input type="text" id="vards" autocomplete="given-name"></div>
+      <div><label for="uzvards">Uzvārds</label><input type="text" id="uzvards" autocomplete="family-name"></div>
+      <div><label for="klase">Klase</label><input type="text" id="klase" placeholder="11.a"></div>
+    </div>
+    <p class="info">Izlasi kodu un <b>prognozē rezultātu</b> (ieraksti atbildi) vai <b>izvēlies pareizo variantu</b>. Kodu nedrīkst palaist datorā. Kad pabeidz, spied <b>Pārbaudīt</b>. Rezultāts tiks nosūtīts skolotājai, un tu varēsi lejupielādēt PDF.</p>
+  </section>
+
+  <div id="questions"></div>
+
+  <section class="card" id="summary">
+    <div>Tavs rezultāts</div>
+    <div class="score" id="scoreText">0 / 10</div>
+    <div class="bar"><div id="scoreBar"></div></div>
+    <div id="percentText"></div>
+    <div id="mailStatus"></div>
+  </section>
+
+  <section class="card actions">
+    <button id="checkBtn" type="button">Pārbaudīt</button>
+    <button id="pdfBtn" type="button">Lejupielādēt PDF</button>
+    <span id="error"></span>
+  </section>
+
+  <footer>Cikls ar priekšnosacījumu while · break · continue · else</footer>
+</div>
+
+
+<script>
+/* ======== IESTATĪJUMI ======== */
+const TEACHER_EMAIL = "tlukjanova78@gmail.com";
+const TEST_NAME = "Pārbaudes darbs: while cikls (11. klase)";
+
+/* ======== JAUTĀJUMI ======== */
+// type "text" = skolēns ieraksta atbildi; "choice" = izvēlas variantu
+const QUESTIONS = [
+  { type:"text",
+    text:"Cik reizes tiks izvadīts teksts «I can do it»?",
+    code:`t = 3
+while t < 9:
+    print('I can do it')
+    t += 1`,
+    answers:["6"], hint:"Ieraksti skaitli.",
+    show:"6",
+    explain:"t pieņem vērtības 3, 4, 5, 6, 7, 8. Kad t = 9, nosacījums t < 9 ir nepatiess, tāpēc 6 iterācijas." },
+
+  { type:"choice",
+    text:"Cik reizes tiks izvadīts teksts «Yes you can»?",
+    code:`t = 1
+while t < 5:
+    print('Yes you can')
+    t -= 1`,
+    options:["4 reizes","5 reizes","Ne reizi","Bezgalīgi daudz reižu"], correct:3,
+    explain:"t samazinās (1, 0, -1, …), tāpēc t < 5 vienmēr ir patiess. Tas ir bezgalīgs cikls." },
+
+  { type:"text",
+    text:"Kādu vērtību iegūs mainīgais alpha pēc koda izpildes?",
+    code:`alpha = 3
+while alpha <= 24:
+    alpha *= 2
+print(alpha)`,
+    answers:["48"], hint:"Ieraksti skaitli.",
+    show:"48",
+    explain:"3 → 6 → 12 → 24 → 48. Kad alpha = 24, nosacījums vēl ir patiess, tāpēc notiek vēl viena reizināšana." },
+
+  { type:"text",
+    text:"Kādu vērtību iegūs mainīgais z pēc koda izpildes?",
+    code:`k = 10
+z = 0
+while k <= 14:
+    z = z + k
+    k += 1
+print(z)`,
+    answers:["60"], hint:"Ieraksti skaitli.",
+    show:"60",
+    explain:"z = 10 + 11 + 12 + 13 + 14 = 60." },
+
+  { type:"choice",
+    text:"Kāds būs programmas rezultāts?",
+    code:`a = [1, 3, 4, 3, 6, 3]
+while 3 in a:
+    a.remove(3)
+print(a)`,
+    options:["[1, 4, 3, 6, 3]","[1, 4, 6]","[1, 3, 4, 3, 6]","Kļūda"], correct:1,
+    explain:"remove() katrā iterācijā izdzēš pirmo trijnieku. Cikls turpinās, kamēr sarakstā ir 3." },
+
+  { type:"text",
+    text:"Kādus skaitļus izvadīs programma? (Ieraksti tos ar atstarpi.)",
+    code:`t = 7
+while t > 1:
+    t -= 1
+    if t == 3:
+        break
+    print(t)`,
+    answers:["6 5 4"], hint:"Piemēram: 1 2 3",
+    show:"6 5 4",
+    explain:"Izvada 6, 5, 4. Kad t = 3, izpildās break, un cikls beidzas." },
+
+  { type:"choice",
+    text:"Kādus skaitļus izvadīs programma?",
+    code:`t = 7
+while t > 1:
+    t -= 1
+    if t == 3 or t == 1:
+        continue
+    print(t)`,
+    options:["6 5 4","6 5 4 3 2 1","6 5 4 2","6 5 4 2 0"], correct:2,
+    explain:"continue izlaiž print, kad t ir 3 vai 1. Izvada 6, 5, 4, 2." },
+
+  { type:"choice",
+    text:"Vai tiks izvadīts vārds «end»?",
+    code:`i = 0
+while i < 5:
+    if i == 5:
+        break
+    print(i)
+    i += 1
+else:
+    print("end")`,
+    options:["Jā, jo cikls beidzās bez break","Nē, jo izpildījās break","Nē, jo else nedrīkst lietot ar while","Programma izraisīs kļūdu"], correct:0,
+    explain:"Ciklā i ir tikai no 0 līdz 4, tāpēc nosacījums i == 5 nekad neizpildās. Cikls beidzas dabiski, un else zars izvada «end»." },
+
+  { type:"text",
+    text:"Ko izvadīs programma?",
+    code:`n = 40527
+s = 0
+while n > 0:
+    s = s + n % 10
+    n = n // 10
+print(s)`,
+    answers:["18"], hint:"Ieraksti skaitli.",
+    show:"18",
+    explain:"n % 10 dod pēdējo ciparu, n // 10 to nogriež. Ciparu summa: 7 + 2 + 5 + 0 + 4 = 18." },
+
+  { type:"choice",
+    text:"Lietotājs pēc kārtas ievada 50, 75, 150. Ko izvadīs programma? (Grāmatas 7.11. uzdevums)",
+    code:`summa = 0
+while True:
+    sk = int(input('Ievadi skaitli: '))
+    if sk < 0:
+        break
+    if sk % 2 != 0:
+        continue
+    summa += sk
+    if summa >= 100:
+        break
+print(summa)`,
+    options:["50","275","125","200"], correct:3,
+    explain:"Programma pieskaita tikai pāra skaitļus: 50 tiek pieskaitīts, 75 tiek izlaists (continue), 150 tiek pieskaitīts. Summa ir 200 ≥ 100, tāpēc izpildās break." }
+];
+
+/* ======== PALĪGFUNKCIJAS ======== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function highlight(code){
+  const re = /(#.*$)|('[^']*'|"[^"]*")|\b(while|if|else|elif|break|continue|True|False|in|or|and|not|for)\b|\b(print|int|input|len)\b|\b(\d+)\b/gm;
+  let out = "", last = 0, m;
+  while ((m = re.exec(code)) !== null){
+    out += esc(code.slice(last, m.index));
+    const cls = m[1] ? "cm" : m[2] ? "st" : m[3] ? "kw" : m[4] ? "fn" : "nu";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+
+function norm(s){
+  return String(s).toLowerCase()
+    .replace(/reizēm|reizes|reiz/g," ")
+    .replace(/[,;\n\r\t]+/g," ")
+    .replace(/\s+/g," ").trim();
+}
+
+/* ======== JAUTĀJUMU ATTĒLOŠANA ======== */
+const box = document.getElementById("questions");
+QUESTIONS.forEach((q, i) => {
+  const sec = document.createElement("section");
+  sec.className = "card q"; sec.id = "q"+i;
+  let body = `<div class="q-head"><span class="q-num">${i+1}.</span>
+    <span class="q-type">${q.type === "text" ? "Prognozē atbildi" : "Izvēlies atbildi"}</span></div>
+    <p class="q-text">${esc(q.text)}</p><pre>${highlight(q.code)}</pre>`;
+  if (q.type === "text"){
+    body += `<input type="text" class="text-ans" id="a${i}" autocomplete="off" placeholder="Tava atbilde">
+             <div class="hint">${esc(q.hint)}</div>`;
+  } else {
+    body += `<div class="opts">` + q.options.map((o, j) =>
+      `<label class="opt" id="o${i}_${j}"><input type="radio" name="a${i}" value="${j}"> ${esc(o)}</label>`
+    ).join("") + `</div>`;
+  }
+  body += `<div class="feedback" id="f${i}"></div>`;
+  sec.innerHTML = body;
+  box.appendChild(sec);
+});
+
+/* ======== PĀRBAUDE ======== */
+let RESULT = null;
+
+function collect(){
+  return QUESTIONS.map((q, i) => {
+    if (q.type === "text"){
+      const v = document.getElementById("a"+i).value;
+      const ok = v.trim() !== "" && q.answers.some(a => norm(a) === norm(v));
+      return { given: v.trim(), ok, correctText: q.show };
+    }
+    const sel = document.querySelector(`input[name="a${i}"]:checked`);
+    const idx = sel ? +sel.value : -1;
+    return { given: idx >= 0 ? q.options[idx] : "", idx, ok: idx === q.correct, correctText: q.options[q.correct] };
+  });
+}
+
+document.getElementById("checkBtn").addEventListener("click", () => {
+  const err = document.getElementById("error");
+  const vards = document.getElementById("vards").value.trim();
+  const uzvards = document.getElementById("uzvards").value.trim();
+  const klase = document.getElementById("klase").value.trim();
+  if (!vards || !uzvards || !klase){
+    err.textContent = "Lūdzu, ieraksti vārdu, uzvārdu un klasi.";
+    window.scrollTo({top:0, behavior:"smooth"});
+    return;
+  }
+  const res = collect();
+  const unanswered = res.filter(r => r.given === "").length;
+  if (unanswered > 0 && !confirm(`Tu neesi atbildējis uz ${unanswered} jautājumu(-iem). Vai tiešām iesniegt?`)) return;
+  err.textContent = "";
+
+  // Bloķē atbildes
+  document.querySelectorAll("input").forEach(el => el.disabled = true);
+  document.getElementById("checkBtn").disabled = true;
+
+  let score = 0;
+  res.forEach((r, i) => {
+    const q = QUESTIONS[i];
+    if (r.ok) score++;
+    document.getElementById("q"+i).classList.add(r.ok ? "ok" : "bad");
+    if (q.type === "text"){
+      document.getElementById("a"+i).classList.add(r.ok ? "ok" : "bad");
+    } else {
+      document.getElementById(`o${i}_${q.correct}`).classList.add("correct");
+      if (!r.ok && r.idx >= 0) document.getElementById(`o${i}_${r.idx}`).classList.add("wrong");
+    }
+    const f = document.getElementById("f"+i);
+    f.className = "feedback " + (r.ok ? "ok" : "bad");
+    f.innerHTML = (r.ok ? "<b>✔ Pareizi!</b> " : `<b>✘ Nepareizi.</b> Pareizā atbilde: <code>${esc(r.correctText)}</code><br>`) + esc(q.explain);
+  });
+
+  const percent = Math.round(score / QUESTIONS.length * 100);
+  const date = new Date();
+  RESULT = { vards, uzvards, klase, score, percent, res,
+             dateText: date.toLocaleString("lv-LV", {dateStyle:"short", timeStyle:"short"}) };
+
+  const sum = document.getElementById("summary");
+  sum.style.display = "block";
+  document.getElementById("scoreText").textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById("percentText").textContent = `${percent}% · ${vards} ${uzvards}, ${klase}`;
+  setTimeout(() => document.getElementById("scoreBar").style.width = percent + "%", 50);
+  document.getElementById("pdfBtn").style.display = "inline-block";
+  sum.scrollIntoView({behavior:"smooth", block:"center"});
+
+  sendEmail(RESULT);
+  makePdf(RESULT);
+});
+
+/* ======== E-PASTS (FormSubmit) ======== */
+async function sendEmail(R){
+  const st = document.getElementById("mailStatus");
+  st.textContent = "Sūta rezultātu skolotājai…";
+  const lines = R.res.map((r, i) =>
+    `${i+1}. ${r.ok ? "✔" : "✘"}  atbilde: ${r.given || "(nav atbildes)"}${r.ok ? "" : "  | pareizi: " + r.correctText}`
+  ).join("\n");
+  const payload = {
+    _subject: `while tests: ${R.vards} ${R.uzvards} (${R.klase}) – ${R.score}/10`,
+    _template: "table",
+    _captcha: "false",
+    "Vārds": R.vards,
+    "Uzvārds": R.uzvards,
+    "Klase": R.klase,
+    "Rezultāts": `${R.score} / ${QUESTIONS.length} (${R.percent}%)`,
+    "Datums": R.dateText,
+    "Atbildes": lines
+  };
+  if (location.protocol === "file:"){
+    st.innerHTML = "<span style='color:var(--bad)'>Lapa atvērta kā fails no datora, tāpēc e-pastu nevar nosūtīt. Atver testu caur GitHub Pages saiti (https://…github.io/…).</span>";
+    return;
+  }
+  try{
+    const resp = await fetch(`https://formsubmit.co/ajax/${TEACHER_EMAIL}`, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Accept":"application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json().catch(() => ({}));
+    const msg = data.message ? ` <small>(Serveris: ${esc(data.message)})</small>` : ` <small>(HTTP ${resp.status})</small>`;
+    if (resp.ok && String(data.success) === "true"){
+      st.innerHTML = "<span style='color:var(--ok)'>✔ Rezultāts nosūtīts skolotājai.</span>";
+    } else {
+      st.innerHTML = "<span style='color:var(--bad)'>Rezultātu neizdevās nosūtīt. Lejupielādē PDF un iesniedz to skolotājai.</span>" + msg;
+    }
+  } catch(e){
+    st.innerHTML = "<span style='color:var(--bad)'>Neizdevās sazināties ar e-pasta serveri. Lejupielādē PDF un iesniedz to skolotājai.</span> <small>(" + esc(e.message) + ")</small>";
+  }
+}
+
+/* ======== PDF ======== */
+function buildPdfHtml(R){
+  const rows = R.res.map((r, i) => `<tr>
+      <td>${i+1}</td>
+      <td>${esc(QUESTIONS[i].text)}</td>
+      <td>${esc(r.given || "(nav atbildes)")}</td>
+      <td>${esc(r.correctText)}</td>
+      <td class="${r.ok ? "y" : "n"}">${r.ok ? "✔" : "✘"}</td></tr>`).join("");
+  return `<h2>${esc(TEST_NAME)}</h2>
+    <p><b>Skolēns:</b> ${esc(R.vards)} ${esc(R.uzvards)} &nbsp;·&nbsp; <b>Klase:</b> ${esc(R.klase)} &nbsp;·&nbsp; <b>Datums:</b> ${esc(R.dateText)}</p>
+    <p style="font-size:16px"><b>Rezultāts: ${R.score} / ${QUESTIONS.length} (${R.percent}%)</b></p>
+    <table><thead><tr><th>Nr.</th><th>Jautājums</th><th>Skolēna atbilde</th><th>Pareizā atbilde</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+function makePdf(R){
+  const html = `<div class="pdfdoc">${buildPdfHtml(R)}</div>`;
+  const file = `while_tests_${R.uzvards}_${R.vards}_${R.klase}.pdf`.replace(/[^\p{L}\p{N}._-]+/gu, "_");
+  return html2pdf().set({
+    margin: 10, filename: file,
+    image: { type: "jpeg", quality: 0.95 },
+    html2canvas: { scale: 2, scrollX: 0, scrollY: 0 },
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+    pagebreak: { mode: ["css", "legacy"] }
+  }).from(html).save();
+}
+
+document.getElementById("pdfBtn").addEventListener("click", () => { if (RESULT) makePdf(RESULT); });
+</script>
+</body>
+</html>
